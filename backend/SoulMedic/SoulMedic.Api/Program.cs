@@ -5,6 +5,7 @@ using MediatR;
 using SoulMedic.Api.Data;
 using SoulMedic.Api.Providers.Specialists;
 using SoulMedic.Api.Providers.Spercializations;
+using SoulMedic.Api.Providers.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,6 +54,7 @@ void AddServices(WebApplicationBuilder builder)
     builder.Services.AddSwaggerGen();
     builder.Services.AddScoped<ISpecialistProvider, SpecialistProvider>();
     builder.Services.AddScoped<ISpecializationProvider, SpecializationProvider>();
+    builder.Services.AddScoped<IServicesProvider, ServicesProvider>();
 }
 
 void ConfigurePipeline(WebApplication app)
