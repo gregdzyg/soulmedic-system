@@ -1,26 +1,23 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SoulMedic.Api.Data;
+using SoulMedic.Api.Providers.Rooms;
 
 namespace SoulMedic.Api.Features.Rooms.Queries.GetRooms
 {
     public class GetRoomsHandler : IRequestHandler<GetRoomsQuery, List<RoomListItemDto>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IRoomsProvider _provider;
 
-        public GetRoomsHandler(ApplicationDbContext context)
+        public GetRoomsHandler(IRoomsProvider provider)
         {
-            _context = context;
+            _provider = provider;
         }
 
         public async Task<List<RoomListItemDto>> Handle(GetRoomsQuery request, CancellationToken cancellationToken)
         {
-            var rooms = await _context.Rooms
-                .AsNoTracking()
-                .Where(r => r.IsActive)
-                .OrderBy(r => r.Floor)
-                .ThenBy(r => r.Name)
-                .ToListAsync(cancellationToken);
+            var rooms = await _provider.GetAllAsync();
+                
 
             var dtos = rooms.Select(room => new RoomListItemDto
             {

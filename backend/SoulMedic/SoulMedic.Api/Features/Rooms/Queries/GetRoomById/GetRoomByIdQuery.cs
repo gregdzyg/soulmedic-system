@@ -17,6 +17,6 @@ namespace SoulMedic.Api.Features.Rooms.Queries.GetRoomById
         public int Id { get; set; }
         public string Name { get; set; } = null!;
         public int Floor { get; set; }
-        public DateTime CreatedAt { get; set; }
+      
     }
 }

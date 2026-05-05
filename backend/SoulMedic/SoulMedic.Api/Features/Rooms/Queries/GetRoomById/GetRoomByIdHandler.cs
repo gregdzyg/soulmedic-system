@@ -1,23 +1,22 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SoulMedic.Api.Data;
+using SoulMedic.Api.Providers.Rooms;
 
 namespace SoulMedic.Api.Features.Rooms.Queries.GetRoomById
 {
     public class GetRoomByIdHandler : IRequestHandler<GetRoomByIdQuery, RoomDto?>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IRoomsProvider _provider;
 
-        public GetRoomByIdHandler(ApplicationDbContext context)
+        public GetRoomByIdHandler(IRoomsProvider provider)
         {
-            _context = context;
+            _provider = provider;
         }
 
         public async Task<RoomDto?> Handle(GetRoomByIdQuery request, CancellationToken cancellationToken)
         {
-            var room = await _context.Rooms
-                .AsNoTracking()
-                .FirstOrDefaultAsync(r => r.Id == request.Id && r.IsActive, cancellationToken);
+            var room = await _provider.GetByIdAsync(request.Id);
 
             if (room is null)
                 return null;
@@ -26,8 +25,7 @@ namespace SoulMedic.Api.Features.Rooms.Queries.GetRoomById
             {
                 Id = room.Id,
                 Name = room.Name,
-                Floor = room.Floor,
-                CreatedAt = room.CreatedAt
+                Floor = room.Floor
             };
         }
     }

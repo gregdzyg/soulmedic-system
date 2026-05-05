@@ -6,6 +6,7 @@ using SoulMedic.Api.Data;
 using SoulMedic.Api.Providers.Specialists;
 using SoulMedic.Api.Providers.Spercializations;
 using SoulMedic.Api.Providers.Services;
+using SoulMedic.Api.Providers.Rooms;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,6 +56,7 @@ void AddServices(WebApplicationBuilder builder)
     builder.Services.AddScoped<ISpecialistProvider, SpecialistProvider>();
     builder.Services.AddScoped<ISpecializationProvider, SpecializationProvider>();
     builder.Services.AddScoped<IServicesProvider, ServicesProvider>();
+    builder.Services.AddScoped<IRoomsProvider, RoomsProvider>();
 }
 
 void ConfigurePipeline(WebApplication app)
