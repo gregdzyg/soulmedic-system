@@ -6,6 +6,7 @@ using SoulMedic.Api.Data;
 using SoulMedic.Api.Providers.Specialists;
 using SoulMedic.Api.Providers.Spercializations;
 using SoulMedic.Api.Providers.Services;
+using SoulMedic.Api.Providers.SpecialistServices;
 using SoulMedic.Api.Providers.Rooms;
 using SoulMedic.Api.Providers.Patients;
 using SoulMedic.Api.Providers.AvailabilitySlots;
@@ -58,6 +59,7 @@ void AddServices(WebApplicationBuilder builder)
     builder.Services.AddScoped<ISpecialistProvider, SpecialistProvider>();
     builder.Services.AddScoped<ISpecializationProvider, SpecializationProvider>();
     builder.Services.AddScoped<IServicesProvider, ServicesProvider>();
+    builder.Services.AddScoped<ISpecialistServicesProvider, SpecialistServicesProvider>();
     builder.Services.AddScoped<IRoomsProvider, RoomsProvider>();
     builder.Services.AddScoped<IPatientsProvider, PatientsProvider>();
     builder.Services.AddScoped<IAvailabilitySlotsProvider, AvailabilitySlotsProvider>();

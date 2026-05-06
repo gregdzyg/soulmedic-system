@@ -15,14 +15,15 @@ namespace SoulMedic.Api.Features.AvailabilitySlots.Commands.DeleteAvailabilitySl
 
         public async Task Handle(DeleteAvailabilitySlotCommand request, CancellationToken cancellationToken)
         {
-            var availabilitySlot = await _context.AvailabilitySlots.FirstOrDefaultAsync(slot => slot.Id == request.Id, cancellationToken);
+            var availabilitySlot = await _context.AvailabilitySlots.FirstOrDefaultAsync(slot => slot.Id == request.Id && slot.IsActive, cancellationToken);
 
             if (availabilitySlot is null)
             {
                 throw new KeyNotFoundException($"AvailabilitySlot with id: {request.Id} not found.");
             }
 
-            _context.AvailabilitySlots.Remove(availabilitySlot);
+            availabilitySlot.IsActive = false;
+            availabilitySlot.IsAvailable = false;
             await _context.SaveChangesAsync(cancellationToken);
         }
     }
