@@ -7,6 +7,7 @@
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
         public bool IsAvailable { get; set; } = true;
+        public bool IsActive { get; set; } = true;
 
         public Specialist Specialist { get; set; } = null!;
         public Appointment? Appointment { get; set; }

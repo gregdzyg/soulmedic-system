@@ -17,6 +17,7 @@ namespace SoulMedic.Api.Providers.AvailabilitySlots
         {
             return await _context.AvailabilitySlots
                 .AsNoTracking()
+                .Where(slot => slot.IsActive)
                 .Include(slot => slot.Specialist)
                 .OrderBy(slot => slot.StartTime)
                 .ToListAsync();
@@ -27,7 +28,7 @@ namespace SoulMedic.Api.Providers.AvailabilitySlots
             return await _context.AvailabilitySlots
                 .AsNoTracking()
                 .Include(slot => slot.Specialist)
-                .FirstOrDefaultAsync(slot => slot.Id == id);
+                .FirstOrDefaultAsync(slot => slot.Id == id && slot.IsActive);
         }
     }
 }
