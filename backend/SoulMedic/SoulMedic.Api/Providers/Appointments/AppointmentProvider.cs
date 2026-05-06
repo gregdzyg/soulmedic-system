@@ -1,0 +1,88 @@
+﻿using Microsoft.EntityFrameworkCore;
+using SoulMedic.Api.Data;
+using SoulMedic.Api.Domain.Enums;
+using SoulMedic.Api.Features.Appointments.Queries.GetAppointmentById;
+using SoulMedic.Api.Features.Appointments.Queries.GetAppointments;
+
+namespace SoulMedic.Api.Providers.Appointments
+{
+    public class AppointmentProvider : IAppointmentProvider
+    {
+        private readonly ApplicationDbContext _context;
+
+        public AppointmentProvider(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<AppointmentListItemDto>> GetAllAsync(AppointmentStatus? status, CancellationToken cancellationToken)
+        {
+            var query = _context.Appointments
+                .AsNoTracking()
+                .Include(a => a.Patient)
+                .Include(a => a.SpecialistService)
+                    .ThenInclude(ss => ss.Specialist)
+                .Include(a => a.SpecialistService)
+                    .ThenInclude(ss => ss.Service)
+                .Include(a => a.AvailabilitySlot)
+                .Include(a => a.Room)
+                .AsQueryable();
+
+            if (status.HasValue)
+            {
+                query = query.Where(appointment => appointment.Status == status.Value);
+            }
+
+            return await query
+                .OrderBy(appointment => appointment.AvailabilitySlot.StartTime)
+                .Select(appointment => new AppointmentListItemDto
+                {
+                    Id = appointment.Id,
+                    PatientFullName = appointment.Patient.FirstName + " " + appointment.Patient.LastName,
+                    SpecialistFullName = appointment.SpecialistService.Specialist.FirstName + " " + appointment.SpecialistService.Specialist.LastName,
+                    ServiceName = appointment.SpecialistService.Service.Name,
+                    StartTime = appointment.AvailabilitySlot.StartTime,
+                    EndTime = appointment.AvailabilitySlot.EndTime,
+                    Form = appointment.Form,
+                    Status = appointment.Status,
+                    RoomName = appointment.Room != null ? appointment.Room.Name : null
+                })
+                .ToListAsync();
+        }
+
+        public async Task<AppointmentDetailsDto?> GetByIdAsync(int id, CancellationToken cancellationToken)
+        {
+            var appointment = await _context.Appointments
+                .AsNoTracking()
+                .Include(a => a.Patient)
+                .Include(a => a.SpecialistService)
+                    .ThenInclude(ss => ss.Specialist)
+                .Include(a => a.SpecialistService)
+                    .ThenInclude(ss => ss.Service)
+                .Include(a => a.AvailabilitySlot)
+                .Include(a => a.Room)
+                .FirstOrDefaultAsync(appointment => appointment.Id == id);
+
+            if (appointment == null)
+            {
+                return null;
+            }
+
+            return new AppointmentDetailsDto
+            {
+                Id = appointment.Id,
+                PatientId = appointment.PatientId,
+                PatientFullName = appointment.Patient.FirstName + " " + appointment.Patient.LastName,
+                SpecialistServiceId = appointment.SpecialistServiceId,
+                SpecialistServiceName = appointment.SpecialistService.Service.Name,
+                RoomId = appointment.RoomId,
+                RoomName = appointment.Room != null ? appointment.Room.Name : null,
+                AvailabilitySlotId = appointment.AvailabilitySlotId,
+                StartTime = appointment.AvailabilitySlot.StartTime,
+                EndTime = appointment.AvailabilitySlot.EndTime,
+                Form = appointment.Form,
+                Status = appointment.Status
+            };
+        }
+    }
+}

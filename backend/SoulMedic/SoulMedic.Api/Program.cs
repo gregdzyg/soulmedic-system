@@ -10,6 +10,7 @@ using SoulMedic.Api.Providers.SpecialistServices;
 using SoulMedic.Api.Providers.Rooms;
 using SoulMedic.Api.Providers.Patients;
 using SoulMedic.Api.Providers.AvailabilitySlots;
+using SoulMedic.Api.Providers.Appointments;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -63,6 +64,7 @@ void AddServices(WebApplicationBuilder builder)
     builder.Services.AddScoped<IRoomsProvider, RoomsProvider>();
     builder.Services.AddScoped<IPatientsProvider, PatientsProvider>();
     builder.Services.AddScoped<IAvailabilitySlotsProvider, AvailabilitySlotsProvider>();
+    builder.Services.AddScoped<IAppointmentProvider, AppointmentProvider>();
 }
 
 void ConfigurePipeline(WebApplication app)
