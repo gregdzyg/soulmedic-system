@@ -1,0 +1,10 @@
+using SoulMedic.Api.Domain.Entities;
+
+namespace SoulMedic.Api.Providers.AvailabilitySlots
+{
+    public interface IAvailabilitySlotsProvider
+    {
+        public Task<List<AvailabilitySlot>> GetAllAsync();
+        public Task<AvailabilitySlot?> GetByIdAsync(int id);
+    }
+}
