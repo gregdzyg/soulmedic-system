@@ -6,4 +6,8 @@ export const specialistServicesService = {
     apiService.get<SpecialistServiceOffer[]>(
       `/specialistServices/by-service/${serviceId}`,
     ),
+  getOffersBySpecialist: (specialistId: number) =>
+    apiService.get<SpecialistServiceOffer[]>(
+      `/specialistServices/by-specialist/${specialistId}`,
+    ),
 };

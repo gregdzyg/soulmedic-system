@@ -4,6 +4,7 @@ using SoulMedic.Api.Features.SpecialistServices.Commands.CreateSpecialistService
 using SoulMedic.Api.Features.SpecialistServices.Commands.DeleteSpecialistService;
 using SoulMedic.Api.Features.SpecialistServices.Commands.UpdateSpecialistService;
 using SoulMedic.Api.Features.SpecialistServices.Queries.GetOffersByService;
+using SoulMedic.Api.Features.SpecialistServices.Queries.GetOffersBySpecialist;
 using SoulMedic.Api.Features.SpecialistServices.Queries.GetSpecialistServiceById;
 using SoulMedic.Api.Features.SpecialistServices.Queries.GetSpecialistServices;
 
@@ -42,6 +43,13 @@ namespace SoulMedic.Api.Controllers
         public async Task<IActionResult> GetOffersByServiceId(int serviceId, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(new GetOffersByServiceQuery { ServiceId = serviceId }, cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpGet("by-specialist/{specialistId:int}")]
+        public async Task<IActionResult> GetOffersBySpecialistId(int specialistId, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetOffersBySpecialistQuery { SpecialistId = specialistId }, cancellationToken);
             return Ok(result);
         }
 

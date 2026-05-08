@@ -26,13 +26,31 @@ namespace SoulMedic.Api.Providers.AvailabilitySlots
         public async Task<List<AvailabilitySlot>> GetAvailableSlotsBySpecialistIdAsync(int specialistId, CancellationToken cancellationToken)
         {
             return await _context.AvailabilitySlots
-        .AsNoTracking()
-        .Where(slot => slot.SpecialistId == specialistId)
-        .Where(slot => slot.IsAvailable)
-        .Where(slot => slot.IsActive)
-        .Where(slot => slot.StartTime > DateTime.UtcNow)
-        .OrderBy(slot => slot.StartTime)
-        .ToListAsync(cancellationToken);
+                .AsNoTracking()
+                .Where(slot => slot.SpecialistId == specialistId)
+                .Where(slot => slot.IsAvailable)
+                .Where(slot => slot.IsActive)
+                .Where(slot => slot.StartTime > DateTime.UtcNow)
+                .OrderBy(slot => slot.StartTime)
+                .ToListAsync(cancellationToken);
+        }
+
+        public async Task<List<AvailabilitySlot>> GetNearestAvailableSlotsAsync(int take, CancellationToken cancellationToken)
+        {
+            return await _context.AvailabilitySlots
+                .AsNoTracking()
+                .Where(slot => slot.IsAvailable)
+                .Where(slot => slot.IsActive)
+                .Where(slot => slot.StartTime > DateTime.UtcNow)
+                .Where(slot => slot.Specialist.IsActive)
+                .Include(slot => slot.Specialist)
+                    .ThenInclude(specialist => specialist.Specialization)
+                .Include(slot => slot.Specialist)
+                    .ThenInclude(specialist => specialist.SpecialistServices)
+                    .ThenInclude(specialistService => specialistService.Service)
+                .OrderBy(slot => slot.StartTime)
+                .Take(take)
+                .ToListAsync(cancellationToken);
         }
 
         public async Task<AvailabilitySlot?> GetByIdAsync(int id)

@@ -38,6 +38,7 @@ export default function SpecialistsListScreen(): React.JSX.Element {
     if (bookingMode) {
       navigation.navigate('SpecialistDetails', {
         specialistId: id,
+        bookingMode: true,
       });
     } else {
       navigation.navigate('SpecialistDetails', {

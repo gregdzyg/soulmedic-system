@@ -6,6 +6,7 @@ using SoulMedic.Api.Features.Appointments.Commands.CompleteAppointment;
 using SoulMedic.Api.Features.Appointments.Commands.CreateAppointmentCommand;
 using SoulMedic.Api.Features.Appointments.Queries.GetAppointmentById;
 using SoulMedic.Api.Features.Appointments.Queries.GetAppointments;
+using SoulMedic.Api.Features.Appointments.Queries.GetUpcomingAppointmentsForSpecialist;
 
 namespace SoulMedic.Api.Controllers
 {
@@ -42,6 +43,18 @@ namespace SoulMedic.Api.Controllers
             {
                 return NotFound();
             }
+
+            return Ok(result);
+        }
+
+        [HttpGet("specialist/{specialistId:int}/upcoming")]
+        public async Task<IActionResult> GetUpcomingAppointmentsForSpecialist(int specialistId)
+        {
+            var result = await _mediator.Send(
+                new GetUpcomingAppointmentsForSpecialistQuery
+                {
+                    SpecialistId = specialistId
+                });
 
             return Ok(result);
         }

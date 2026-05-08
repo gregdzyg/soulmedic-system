@@ -5,12 +5,17 @@ import type { RootStackParamList } from './types';
 import HomeScreen from '../screens/HomeScreen';
 import PatientHomeScreen from '../screens/PatientHomeScreen';
 import SpecialistHomeScreen from '../screens/SpecialistHomeScreen';
+import MyAppointmentsScreen from '../screens/MyAppointmentsScreen';
+import ContactScreen from '../screens/ContactScreen';
+import AddAvailabilitySlotScreen from '../screens/AddAvailabilitySlotScreen';
 import SpecialistsListScreen from '../screens/SpecialistsListScreen';
 import SpecialistDetailsScreen from '../screens/SpecialistDetailsScreen';
 import BookingSpecializationScreen from '../screens/BookingSpecializationScreen';
 import BookingServicesScreen from '../screens/BookingServicesScreen';
 import BookingServiceOffersScreen from '../screens/BookingServiceOffersScreen';
+import BookingSpecialistOffersScreen from '../screens/BookingSpecialistOffersScreen';
 import BookingAvailableSlotsScreen from '../screens/BookingAvailableSlotsScreen';
+import BookingNearestSlotsScreen from '../screens/BookingNearestSlotsScreen';
 import BookingSummaryScreen from '../screens/BookingSummaryScreen';
 import BookingSuccessScreen from '../screens/BookingSuccessScreen';
 
@@ -33,6 +38,21 @@ export default function RootNavigator(): React.JSX.Element {
       <Stack.Screen
         name="SpecialistHome"
         component={SpecialistHomeScreen}
+      />
+
+      <Stack.Screen
+        name="MyAppointments"
+        component={MyAppointmentsScreen}
+      />
+
+      <Stack.Screen
+        name="Contact"
+        component={ContactScreen}
+      />
+
+      <Stack.Screen
+        name="AddAvailabilitySlot"
+        component={AddAvailabilitySlotScreen}
       />
 
       <Stack.Screen
@@ -63,6 +83,16 @@ export default function RootNavigator(): React.JSX.Element {
       <Stack.Screen
         name="BookingServiceOffers"
         component={BookingServiceOffersScreen}
+      />
+
+      <Stack.Screen
+        name="BookingSpecialistOffers"
+        component={BookingSpecialistOffersScreen}
+      />
+
+      <Stack.Screen
+        name="BookingNearestSlots"
+        component={BookingNearestSlotsScreen}
       />
 
       <Stack.Screen

@@ -20,7 +20,8 @@ namespace SoulMedic.Api.Features.AvailabilitySlots.Commands.CreateAvailabilitySl
                 SpecialistId = request.SpecialistId,
                 StartTime = request.StartTime,
                 EndTime = request.EndTime,
-                IsAvailable = request.IsAvailable
+                IsAvailable = request.IsAvailable,
+                IsActive = true
             };
 
             _context.AvailabilitySlots.Add(availabilitySlot);

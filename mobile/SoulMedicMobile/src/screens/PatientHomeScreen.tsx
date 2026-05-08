@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -34,12 +35,45 @@ export default function PatientHomeScreen(): React.JSX.Element {
 
   async function loadUpcomingAppointments() {
     try {
+      setLoadingAppointments(true);
       const data =
         await appointmentService.getUpcomingForPatient(DEMO_PATIENT_ID);
 
       setAppointments(data);
     } finally {
       setLoadingAppointments(false);
+    }
+  }
+
+  function confirmCancelAppointment(appointmentId: number) {
+    Alert.alert(
+      'Anuluj wizyte',
+      'Czy na pewno chcesz anulowac te wizyte?',
+      [
+        {
+          text: 'Nie',
+          style: 'cancel',
+        },
+        {
+          text: 'Anuluj',
+          style: 'destructive',
+          onPress: () => cancelAppointment(appointmentId),
+        },
+      ],
+    );
+  }
+
+  async function cancelAppointment(appointmentId: number) {
+    try {
+      await appointmentService.cancel(appointmentId);
+      await loadUpcomingAppointments();
+
+      Alert.alert('Wizyta anulowana', 'Wizyta zostala anulowana.');
+    } catch {
+      Alert.alert(
+        'Nie udalo sie anulowac wizyty',
+        'Sprobuj ponownie za chwile.',
+      );
     }
   }
 
@@ -115,6 +149,13 @@ export default function PatientHomeScreen(): React.JSX.Element {
                       </Text>
                     </View>
                   </View>
+
+                  <Pressable
+                    style={styles.cancelButton}
+                    onPress={() => confirmCancelAppointment(appointment.id)}
+                  >
+                    <Text style={styles.cancelButtonText}>Anuluj</Text>
+                  </Pressable>
                 </View>
               </View>
             ))
@@ -134,19 +175,19 @@ export default function PatientHomeScreen(): React.JSX.Element {
             <ActionCard
               title="Moje wizyty"
               description="Historia i terminy"
-              onPress={() => navigation.navigate('SpecialistsList')}
+              onPress={() => navigation.navigate('MyAppointments')}
             />
 
             <ActionCard
-              title="Konsultacja online"
-              description="Wizyta zdalna"
-              onPress={() => navigation.navigate('SpecialistsList')}
+              title="Umów wizytę"
+              description="Wybierz termin"
+              onPress={() => navigation.navigate('BookingStart')}
             />
 
             <ActionCard
               title="Kontakt"
               description="Pomoc i informacje"
-              onPress={() => navigation.navigate('SpecialistsList')}
+              onPress={() => navigation.navigate('Contact')}
             />
           </View>
         </View>
@@ -369,6 +410,22 @@ const styles = StyleSheet.create({
     color: '#495057',
     fontSize: 12,
     fontWeight: '700',
+  },
+
+  cancelButton: {
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderColor: '#DC3545',
+    borderRadius: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    marginTop: 12,
+  },
+
+  cancelButtonText: {
+    color: '#DC3545',
+    fontSize: 13,
+    fontWeight: '800',
   },
 
   actionsGrid: {

@@ -5,7 +5,7 @@ export type SpecialistServiceOffer = {
   specialistId: number;
   specialistFullName: string;
   specializationName: string;
-  profilePictureUrl?: string;
+  profilePictureUrl?: string | null;
   specialistBio?: string;
   price: number;
   durationMinutes: number;

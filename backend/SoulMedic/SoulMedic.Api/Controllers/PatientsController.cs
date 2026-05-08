@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SoulMedic.Api.Features.Patients.Commands.CreatePatient;
 using SoulMedic.Api.Features.Patients.Commands.DeletePatient;
 using SoulMedic.Api.Features.Patients.Commands.UpdatePatient;
+using SoulMedic.Api.Features.Appointments.Queries.GetAppointmentsForPatient;
 using SoulMedic.Api.Features.Patients.Queries.GetPatientById;
 using SoulMedic.Api.Features.Patients.Queries.GetPatients;
 
@@ -42,6 +43,13 @@ namespace SoulMedic.Api.Controllers
         {
             var result = await _mediator.Send(new GetUpcomingAppointmentsForPatientQuery { PatientId = id});
             if(result  is null) return NotFound();
+            return Ok(result);
+        }
+
+        [HttpGet("{id:int}/appointments")]
+        public async Task<IActionResult> GetAppointmentsByPatientId(int id)
+        {
+            var result = await _mediator.Send(new GetAppointmentsForPatientQuery { PatientId = id });
             return Ok(result);
         }
 

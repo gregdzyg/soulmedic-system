@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SoulMedic.Api.Data;
 using SoulMedic.Api.Domain.Entities;
-using SoulMedic.Api.Features.SpecialistServices.Queries.GetOffersByService;
 
 namespace SoulMedic.Api.Providers.SpecialistServices
 {
@@ -31,37 +30,40 @@ namespace SoulMedic.Api.Providers.SpecialistServices
             return await _context.SpecialistServices
                 .AsNoTracking()
                 .Include(specialistService => specialistService.Specialist)
+                    .ThenInclude(specialist => specialist.Specialization)
                 .Include(specialistService => specialistService.Service)
-                .FirstOrDefaultAsync(specialistService => specialistService.Id == id && specialistService.IsActive);
+                .FirstOrDefaultAsync(specialistService => specialistService.Id == id && specialistService.IsActive, cancellationToken);
         }
 
-        public async Task<List<SpecialistServiceOfferDto>> GetOffersByServiceIdAsync(int serviceId, CancellationToken cancellationToken)
+        public async Task<List<SpecialistService>> GetOffersByServiceIdAsync(int serviceId, CancellationToken cancellationToken)
         {
             return await _context.SpecialistServices
                 .AsNoTracking()
-                .Where(ss => ss.ServiceId == serviceId)
-                .Where(ss => ss.Service.IsActive)
-                .Where(ss => ss.Specialist.IsActive)
-                .OrderBy(ss => ss.Specialist.LastName)
-                .ThenBy(ss => ss.Specialist.FirstName)
-                .Select(ss => new SpecialistServiceOfferDto
-                {
-                    SpecialistServiceId = ss.Id,
-
-                    ServiceId = ss.ServiceId,
-                    ServiceName = ss.Service.Name,
-
-                    SpecialistId = ss.SpecialistId,
-                    SpecialistFullName = ss.Specialist.FirstName + " " + ss.Specialist.LastName,
-                    SpecializationName = ss.Specialist.Specialization.Name,
-                    ProfilePictureUrl = ss.Specialist.ProfilePictureUrl,
-                    SpecialistBio = ss.Specialist.Bio,
-                    Price = ss.Price,
-                    DurationMinutes = ss.DurationInMinutes
-                })
+                .Where(specialistService => specialistService.ServiceId == serviceId)
+                .Where(specialistService => specialistService.IsActive)
+                .Where(specialistService => specialistService.Service.IsActive)
+                .Where(specialistService => specialistService.Specialist.IsActive)
+                .Include(specialistService => specialistService.Specialist)
+                    .ThenInclude(specialist => specialist.Specialization)
+                .Include(specialistService => specialistService.Service)
+                .OrderBy(specialistService => specialistService.Specialist.LastName)
+                .ThenBy(specialistService => specialistService.Specialist.FirstName)
                 .ToListAsync(cancellationToken);
         }
 
-      
+        public async Task<List<SpecialistService>> GetOffersBySpecialistIdAsync(int specialistId, CancellationToken cancellationToken)
+        {
+            return await _context.SpecialistServices
+                .AsNoTracking()
+                .Where(specialistService => specialistService.SpecialistId == specialistId)
+                .Where(specialistService => specialistService.IsActive)
+                .Where(specialistService => specialistService.Service.IsActive)
+                .Where(specialistService => specialistService.Specialist.IsActive)
+                .Include(specialistService => specialistService.Specialist)
+                    .ThenInclude(specialist => specialist.Specialization)
+                .Include(specialistService => specialistService.Service)
+                .OrderBy(specialistService => specialistService.Service.Name)
+                .ToListAsync(cancellationToken);
+        }
     }
 }

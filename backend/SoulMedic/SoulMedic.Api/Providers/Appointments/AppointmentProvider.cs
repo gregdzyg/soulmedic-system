@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SoulMedic.Api.Data;
+using SoulMedic.Api.Domain.Entities;
 using SoulMedic.Api.Domain.Enums;
 using SoulMedic.Api.Features.Appointments.Queries.GetAppointmentById;
 using SoulMedic.Api.Features.Appointments.Queries.GetAppointments;
@@ -48,6 +49,34 @@ namespace SoulMedic.Api.Providers.Appointments
                     RoomName = appointment.Room != null ? appointment.Room.Name : null
                 })
                 .ToListAsync();
+        }
+
+        public async Task<List<AppointmentListItemDto>> GetForPatientAsync(int patientId, CancellationToken cancellationToken)
+        {
+            return await _context.Appointments
+                .AsNoTracking()
+                .Include(a => a.Patient)
+                .Include(a => a.SpecialistService)
+                    .ThenInclude(ss => ss.Specialist)
+                .Include(a => a.SpecialistService)
+                    .ThenInclude(ss => ss.Service)
+                .Include(a => a.AvailabilitySlot)
+                .Include(a => a.Room)
+                .Where(appointment => appointment.PatientId == patientId)
+                .OrderBy(appointment => appointment.AvailabilitySlot.StartTime)
+                .Select(appointment => new AppointmentListItemDto
+                {
+                    Id = appointment.Id,
+                    PatientFullName = appointment.Patient.FirstName + " " + appointment.Patient.LastName,
+                    SpecialistFullName = appointment.SpecialistService.Specialist.FirstName + " " + appointment.SpecialistService.Specialist.LastName,
+                    ServiceName = appointment.SpecialistService.Service.Name,
+                    StartTime = appointment.AvailabilitySlot.StartTime,
+                    EndTime = appointment.AvailabilitySlot.EndTime,
+                    Form = appointment.Form,
+                    Status = appointment.Status,
+                    RoomName = appointment.Room != null ? appointment.Room.Name : null
+                })
+                .ToListAsync(cancellationToken);
         }
 
         public async Task<AppointmentDetailsDto?> GetByIdAsync(int id, CancellationToken cancellationToken)
@@ -107,6 +136,21 @@ namespace SoulMedic.Api.Providers.Appointments
                     Status = a.Status
                 })
         .ToListAsync(cancellationToken);
+        }
+
+        public async Task<List<Appointment>> GetUpcomingForSpecialistAsync(int specialistId, CancellationToken cancellationToken)
+        {
+            return await _context.Appointments
+                .AsNoTracking()
+                .Include(a => a.Patient)
+                .Include(a => a.SpecialistService)
+                    .ThenInclude(ss => ss.Service)
+                .Include(a => a.AvailabilitySlot)
+                .Where(a => a.SpecialistService.SpecialistId == specialistId)
+                .Where(a => a.Status == AppointmentStatus.Scheduled)
+                .Where(a => a.AvailabilitySlot.StartTime >= DateTime.UtcNow)
+                .OrderBy(a => a.AvailabilitySlot.StartTime)
+                .ToListAsync(cancellationToken);
         }
     }
 }

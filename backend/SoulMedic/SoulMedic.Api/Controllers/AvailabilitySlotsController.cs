@@ -6,6 +6,7 @@ using SoulMedic.Api.Features.AvailabilitySlots.Commands.UpdateAvailabilitySlot;
 using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetAvailabilitySlotById;
 using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetAvailabilitySlots;
 using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetAvailableSlotsBySpecialistService;
+using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetNearestAvailableSlots;
 
 namespace SoulMedic.Api.Controllers
 {
@@ -31,6 +32,13 @@ namespace SoulMedic.Api.Controllers
         public async Task<IActionResult> GetAvailableSlotsBySpecialistService(int specialistServiceId, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(new GetAvailableSlotsBySpecialistServiceQuery { SpecialistServiceId = specialistServiceId }, cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpGet("nearest")]
+        public async Task<IActionResult> GetNearestAvailableSlots(CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetNearestAvailableSlotsQuery(), cancellationToken);
             return Ok(result);
         }
 

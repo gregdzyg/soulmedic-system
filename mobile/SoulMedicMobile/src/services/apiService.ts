@@ -13,8 +13,8 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
     throw new Error(`Request failed with status ${response.status}`);
   }
   if (response.status === 204) {
-  return undefined as T;
-}
+    return undefined as T;
+  }
 
   return response.json() as Promise<T>;
 }
@@ -25,6 +25,11 @@ export const apiService = {
     request<TResponse>(endpoint, {
       method: 'POST',
       body: JSON.stringify(body),
+    }),
+  patch: <TResponse, TBody = undefined>(endpoint: string, body?: TBody) =>
+    request<TResponse>(endpoint, {
+      method: 'PATCH',
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     }),
   put: <TResponse, TBody>(endpoint: string, body: TBody) =>
     request<TResponse>(endpoint, {

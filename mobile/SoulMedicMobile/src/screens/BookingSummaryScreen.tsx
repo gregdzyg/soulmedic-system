@@ -14,8 +14,8 @@ type AppointmentFormOption = {
 };
 
 const appointmentFormOptions: AppointmentFormOption[] = [
-    { label: 'Online', value: 1 },
-    { label: 'Stacjonarnie', value: 2 },
+   // { label: 'Stacjonarnie', value: 1 },
+    { label: 'Online', value: 2 },
     { label: 'Telefonicznie', value: 3 },
 ];
 
@@ -31,7 +31,7 @@ export default function BookingSummaryScreen({ route, navigation }: Props) {
         availabilitySlotId,
     } = route.params;
 
-    const [appointmentForm, setAppointmentForm] = useState<number>(1);
+    const [appointmentForm, setAppointmentForm] = useState<number>(2);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleConfirmBooking = async () => {

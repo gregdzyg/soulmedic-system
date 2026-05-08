@@ -51,7 +51,7 @@ export default function BookingStartScreen(): React.JSX.Element {
           title="Najbliższe terminy"
           description="Zobacz pierwsze dostępne wizyty u specjalistów."
           badge="Szybka rezerwacja"
-          onPress={() => navigation.navigate('SpecialistsList', { bookingMode: true })}
+          onPress={() => navigation.navigate('BookingNearestSlots')}
         />
 
         <View style={styles.infoBox}>

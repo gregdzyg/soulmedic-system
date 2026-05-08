@@ -58,12 +58,8 @@ export default function SpecialistDetailsScreen(): React.JSX.Element {
     );
   }
   return (
-    <ScreenLayout title="Profil">
+    <ScreenLayout title="Profil" showBackButton onBackPress={() => navigation.goBack()}>
       <ScrollView contentContainerStyle={styles.container}>
-        <Pressable onPress={() => navigation.goBack()}>
-          <Text style={styles.back}>← Wróć</Text>
-        </Pressable>
-
         <View style={styles.card}>
           {specialist.profilePictureUrl ? (
             
@@ -102,8 +98,9 @@ export default function SpecialistDetailsScreen(): React.JSX.Element {
           </View>
 
           <Pressable style={styles.ctaButton} onPress={() =>
-            navigation.navigate('Booking', {
+            navigation.navigate('BookingSpecialistOffers', {
               specialistId: specialist.id,
+              specialistFullName: `${specialist.firstName} ${specialist.lastName}`,
             })
           }>
             <Text style={styles.ctaText}>Umów wizytę</Text>

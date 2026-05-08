@@ -8,7 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
+import { useNavigation } from '@react-navigation/native';
 import logo from '../assets/images/logo.png';
 
 type Props = {
@@ -19,14 +19,25 @@ type Props = {
 };
 
 export default function ScreenLayout({ title, children, showBackButton, onBackPress }: Props): React.JSX.Element {
+  const navigation = useNavigation();
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
         <View style={styles.leftSection}>
-          <Image source={logo} style={styles.logoImage} />
-          <Text style={styles.brandText}>SOULMEDIC</Text>
+          <Pressable
+            style={styles.leftSection}
+            onPress={() =>
+              navigation.reset({
+                index: 0,
+                routes: [{ name: 'Home' as never }],
+              })
+            }
+          >
+            <Image source={logo} style={styles.logoImage} />
+            <Text style={styles.brandText}>SOULMEDIC</Text>
+          </Pressable>
         </View>
 
         <View style={styles.centerSection}>
@@ -112,7 +123,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
-  
+
   backButton: {
     padding: 4,
     marginRight: 14,

@@ -1,5 +1,4 @@
 using SoulMedic.Api.Domain.Entities;
-using SoulMedic.Api.Features.SpecialistServices.Queries.GetOffersByService;
 
 namespace SoulMedic.Api.Providers.SpecialistServices
 {
@@ -7,6 +6,7 @@ namespace SoulMedic.Api.Providers.SpecialistServices
     {
         Task<List<SpecialistService>> GetAllAsync();
         Task<SpecialistService?> GetByIdAsync(int id, CancellationToken cancellationToken);
-        Task<List<SpecialistServiceOfferDto>> GetOffersByServiceIdAsync(int serviceId, CancellationToken cancellationToken);
+        Task<List<SpecialistService>> GetOffersByServiceIdAsync(int serviceId, CancellationToken cancellationToken);
+        Task<List<SpecialistService>> GetOffersBySpecialistIdAsync(int specialistId, CancellationToken cancellationToken);
     }
 }

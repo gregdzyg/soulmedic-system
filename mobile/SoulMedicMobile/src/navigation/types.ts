@@ -5,6 +5,12 @@ export type RootStackParamList = {
 
     SpecialistHome: undefined;
 
+    MyAppointments: undefined;
+
+    Contact: undefined;
+
+    AddAvailabilitySlot: undefined;
+
     BookingStart: undefined;
 
     BookingSpecialization: undefined;
@@ -13,6 +19,7 @@ export type RootStackParamList = {
 
     SpecialistDetails: {
         specialistId: number;
+        bookingMode?: boolean;
     };
 
     Booking: {
@@ -30,6 +37,13 @@ export type RootStackParamList = {
         serviceId: number;
         serviceName: string;
     };
+
+    BookingSpecialistOffers: {
+        specialistId: number;
+        specialistFullName?: string;
+    };
+
+    BookingNearestSlots: undefined;
 
     BookingAvailableSlots: {
         specialistServiceId: number;
