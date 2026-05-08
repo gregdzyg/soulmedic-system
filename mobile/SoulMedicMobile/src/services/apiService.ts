@@ -1,5 +1,5 @@
 const API_BASE_URL = 'http://10.0.2.2:5020/api';
-
+export const API_HOST_URL = 'http://10.0.2.2:5020';
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     headers: {
@@ -12,6 +12,9 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   if (!response.ok) {
     throw new Error(`Request failed with status ${response.status}`);
   }
+  if (response.status === 204) {
+  return undefined as T;
+}
 
   return response.json() as Promise<T>;
 }

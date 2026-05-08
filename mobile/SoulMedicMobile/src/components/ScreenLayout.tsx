@@ -14,9 +14,11 @@ import logo from '../assets/images/logo.png';
 type Props = {
   title: string;
   children: React.ReactNode;
+  showBackButton?: boolean;
+  onBackPress?: () => void;
 };
 
-export default function ScreenLayout({ title, children }: Props): React.JSX.Element {
+export default function ScreenLayout({ title, children, showBackButton, onBackPress }: Props): React.JSX.Element {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
@@ -28,12 +30,25 @@ export default function ScreenLayout({ title, children }: Props): React.JSX.Elem
         </View>
 
         <View style={styles.centerSection}>
-          <Text style={styles.screenTitle}>{title}</Text>
+          <Text style={styles.screenTitle} numberOfLines={1}>
+            {title}
+          </Text>
         </View>
 
-        <Pressable style={styles.rightSection}>
-          <Text style={styles.menuIcon}>☰</Text>
-        </Pressable>
+        <View style={styles.rightSection}>
+          {showBackButton ? (
+            <Pressable
+              onPress={onBackPress}
+              style={styles.backButton}
+            >
+              <Text style={styles.menuIcon}>←</Text>
+            </Pressable>
+          ) : null}
+
+          <Pressable>
+            <Text style={styles.menuIcon}>☰</Text>
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.content}>{children}</View>
@@ -62,12 +77,16 @@ const styles = StyleSheet.create({
   },
   centerSection: {
     flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 14,
   },
   rightSection: {
     flex: 1,
-    alignItems: 'flex-end',
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
   },
   logoImage: {
     width: 24,
@@ -81,7 +100,7 @@ const styles = StyleSheet.create({
     color: '#212529',
   },
   screenTitle: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '700',
     color: '#0B3D91',
   },
@@ -92,5 +111,16 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  
+  backButton: {
+    padding: 4,
+    marginRight: 14,
+  },
+
+  backText: {
+    fontSize: 22,
+    color: '#0B3D91',
+    fontWeight: '700',
   },
 });

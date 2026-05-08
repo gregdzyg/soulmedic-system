@@ -37,6 +37,14 @@ namespace SoulMedic.Api.Controllers
             return Ok(result);
         }
 
+        [HttpGet("{id:int}/appointments/upcoming")]
+        public async Task<IActionResult> GetUpcomingAppointmentsByPatientId(int id)
+        {
+            var result = await _mediator.Send(new GetUpcomingAppointmentsForPatientQuery { PatientId = id});
+            if(result  is null) return NotFound();
+            return Ok(result);
+        }
+
         [HttpPost]
         public async Task<IActionResult> CreatePatient([FromBody] CreatePatientCommand command)
         {

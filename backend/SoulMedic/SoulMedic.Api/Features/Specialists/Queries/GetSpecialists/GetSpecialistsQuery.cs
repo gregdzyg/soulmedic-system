@@ -25,5 +25,6 @@ namespace SoulMedic.Api.Features.Specialists.Queries.GetSpecialists
 
         /// <summary>Krótki opis/biografia specjalisty (opcjonalne).</summary>
         public string? ShortBio { get; set; }
+        public string? ProfilePictureUrl { get; set; }
     }
 }

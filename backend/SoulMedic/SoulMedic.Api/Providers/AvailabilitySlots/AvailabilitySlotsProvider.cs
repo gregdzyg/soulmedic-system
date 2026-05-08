@@ -23,6 +23,18 @@ namespace SoulMedic.Api.Providers.AvailabilitySlots
                 .ToListAsync();
         }
 
+        public async Task<List<AvailabilitySlot>> GetAvailableSlotsBySpecialistIdAsync(int specialistId, CancellationToken cancellationToken)
+        {
+            return await _context.AvailabilitySlots
+        .AsNoTracking()
+        .Where(slot => slot.SpecialistId == specialistId)
+        .Where(slot => slot.IsAvailable)
+        .Where(slot => slot.IsActive)
+        .Where(slot => slot.StartTime > DateTime.UtcNow)
+        .OrderBy(slot => slot.StartTime)
+        .ToListAsync(cancellationToken);
+        }
+
         public async Task<AvailabilitySlot?> GetByIdAsync(int id)
         {
             return await _context.AvailabilitySlots

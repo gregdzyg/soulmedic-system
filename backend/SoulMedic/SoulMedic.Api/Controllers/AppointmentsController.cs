@@ -46,6 +46,7 @@ namespace SoulMedic.Api.Controllers
             return Ok(result);
         }
 
+
         [HttpPost]
         public async Task<IActionResult> CreateAppointment(
             [FromBody] CreateAppointmentCommand command)

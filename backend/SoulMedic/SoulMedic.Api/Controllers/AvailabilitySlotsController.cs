@@ -5,6 +5,7 @@ using SoulMedic.Api.Features.AvailabilitySlots.Commands.DeleteAvailabilitySlot;
 using SoulMedic.Api.Features.AvailabilitySlots.Commands.UpdateAvailabilitySlot;
 using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetAvailabilitySlotById;
 using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetAvailabilitySlots;
+using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetAvailableSlotsBySpecialistService;
 
 namespace SoulMedic.Api.Controllers
 {
@@ -26,10 +27,17 @@ namespace SoulMedic.Api.Controllers
             return Ok(result);
         }
 
-        [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetAvailabilitySlotById(int id)
+        [HttpGet("by-specialist-service/{specialistServiceId:int}")]
+        public async Task<IActionResult> GetAvailableSlotsBySpecialistService(int specialistServiceId, CancellationToken cancellationToken)
         {
-            var result = await _mediator.Send(new GetAvailabilitySlotByIdQuery(id));
+            var result = await _mediator.Send(new GetAvailableSlotsBySpecialistServiceQuery { SpecialistServiceId = specialistServiceId }, cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetAvailabilitySlotById(int id, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetAvailabilitySlotByIdQuery(id), cancellationToken);
 
             if (result is null)
                 return NotFound();

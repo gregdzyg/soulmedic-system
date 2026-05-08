@@ -14,7 +14,7 @@ namespace SoulMedic.Api.Features.SpecialistServices.Queries.GetSpecialistService
 
         public async Task<SpecialistServiceDto?> Handle(GetSpecialistServiceByIdQuery request, CancellationToken cancellationToken)
         {
-            var specialistService = await _specialistServicesProvider.GetByIdAsync(request.Id);
+            var specialistService = await _specialistServicesProvider.GetByIdAsync(request.Id, cancellationToken);
 
             if (specialistService is null)
             {

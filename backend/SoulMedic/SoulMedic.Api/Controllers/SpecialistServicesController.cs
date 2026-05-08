@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SoulMedic.Api.Features.SpecialistServices.Commands.CreateSpecialistService;
 using SoulMedic.Api.Features.SpecialistServices.Commands.DeleteSpecialistService;
 using SoulMedic.Api.Features.SpecialistServices.Commands.UpdateSpecialistService;
+using SoulMedic.Api.Features.SpecialistServices.Queries.GetOffersByService;
 using SoulMedic.Api.Features.SpecialistServices.Queries.GetSpecialistServiceById;
 using SoulMedic.Api.Features.SpecialistServices.Queries.GetSpecialistServices;
 
@@ -34,6 +35,13 @@ namespace SoulMedic.Api.Controllers
             if (result is null)
                 return NotFound();
 
+            return Ok(result);
+        }
+
+        [HttpGet("by-service/{serviceId:int}")]
+        public async Task<IActionResult> GetOffersByServiceId(int serviceId, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetOffersByServiceQuery { ServiceId = serviceId }, cancellationToken);
             return Ok(result);
         }
 

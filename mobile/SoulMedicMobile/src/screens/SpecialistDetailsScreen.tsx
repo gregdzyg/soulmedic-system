@@ -1,25 +1,83 @@
-import React from 'react';
-import { Text, View, StyleSheet, ScrollView, Pressable } from 'react-native';
-import ScreenLayout from '../components/ScreenLayout.tsx';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Image } from 'react-native';
+import ScreenLayout from '../components/ScreenLayout';
+import { specialistsService } from '../services/specialistsService';
 import { SpecialistDetails } from '../types/specialist';
+import { RootStackParamList } from '../navigation/types';
 
-type Props = {
-  specialist: SpecialistDetails;
-  onBack: () => void;
-};
+type SpecialistDetailsRouteProp = RouteProp<
+  RootStackParamList,
+  'SpecialistDetails'
+>;
 
-export default function SpecialistDetailsScreen({ specialist, onBack }: Props) {
+type SpecialistDetailsNavigationProp =
+  NativeStackNavigationProp<RootStackParamList>;
+
+export default function SpecialistDetailsScreen(): React.JSX.Element {
+  const navigation = useNavigation<SpecialistDetailsNavigationProp>();
+  const route = useRoute<SpecialistDetailsRouteProp>();
+
+  const { specialistId } = route.params;
+
+  const [specialist, setSpecialist] = useState<SpecialistDetails | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadSpecialist();
+  }, []);
+
+  async function loadSpecialist() {
+    try {
+      const data = await specialistsService.getById(specialistId);
+      setSpecialist(data);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <ScreenLayout title="Profil">
+        <View style={styles.center}>
+          <ActivityIndicator size="large" />
+        </View>
+      </ScreenLayout>
+    );
+  }
+
+  if (!specialist) {
+    return (
+      <ScreenLayout title="Profil">
+        <View style={styles.center}>
+          <Text>Nie znaleziono specjalisty.</Text>
+        </View>
+      </ScreenLayout>
+    );
+  }
   return (
     <ScreenLayout title="Profil">
       <ScrollView contentContainerStyle={styles.container}>
-        <Pressable onPress={onBack}>
+        <Pressable onPress={() => navigation.goBack()}>
           <Text style={styles.back}>← Wróć</Text>
         </Pressable>
 
         <View style={styles.card}>
-          {/* Placeholder zdjęcia */}
-          <View style={styles.avatar} />
-
+          {specialist.profilePictureUrl ? (
+            
+            <Image
+              source={{
+                uri: `http://10.0.2.2:5020${specialist.profilePictureUrl}`,
+              }}
+              style={styles.avatar}
+            />
+          ) : (
+            <View style={styles.avatar} />
+            
+          )}
+          
           <Text style={styles.name}>
             {specialist.firstName} {specialist.lastName}
           </Text>
@@ -32,7 +90,7 @@ export default function SpecialistDetailsScreen({ specialist, onBack }: Props) {
             <Text style={styles.sectionTitle}>Kontakt</Text>
 
             <Text style={styles.label}>Email</Text>
-             <Text style={styles.value}>{specialist.email}</Text>
+            <Text style={styles.value}>{specialist.email}</Text>
 
             <Text style={styles.label}>Telefon</Text>
             <Text style={styles.value}>{specialist.phoneNumber}</Text>
@@ -43,7 +101,11 @@ export default function SpecialistDetailsScreen({ specialist, onBack }: Props) {
             <Text style={styles.bioText}>{specialist.bio}</Text>
           </View>
 
-          <Pressable style={styles.ctaButton}>
+          <Pressable style={styles.ctaButton} onPress={() =>
+            navigation.navigate('Booking', {
+              specialistId: specialist.id,
+            })
+          }>
             <Text style={styles.ctaText}>Umów wizytę</Text>
           </Pressable>
 
@@ -123,25 +185,31 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   sectionTitle: {
-  fontSize: 14,
-  fontWeight: '700',
-  color: '#0B3D91',
-  marginBottom: 6,
-},
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0B3D91',
+    marginBottom: 6,
+  },
 
-bioSection: {
-  width: '100%',
-  marginTop: 16,
-},
+  bioSection: {
+    width: '100%',
+    marginTop: 16,
+  },
 
-bioText: {
-  fontSize: 15,
-  color: '#212529',
-  lineHeight: 22,
-},
+  bioText: {
+    fontSize: 15,
+    color: '#212529',
+    lineHeight: 22,
+  },
 
-contactSection: {
-  width: '100%',
-  marginTop: 16,
-},
+  contactSection: {
+    width: '100%',
+    marginTop: 16,
+  },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F4F6F9',
+  },
 });

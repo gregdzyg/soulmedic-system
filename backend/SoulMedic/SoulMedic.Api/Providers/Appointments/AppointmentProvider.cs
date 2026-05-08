@@ -84,5 +84,29 @@ namespace SoulMedic.Api.Providers.Appointments
                 Status = appointment.Status
             };
         }
+
+        public async Task<List<UpcomingAppointmentDto>> GetUpcomingForPatientAsync(int patientId, CancellationToken cancellationToken)
+        {
+            return await _context.Appointments
+                .AsNoTracking()
+                .Where(a => a.PatientId == patientId)
+                .Where(a => a.Status == AppointmentStatus.Scheduled)
+                .Where(a => a.AvailabilitySlot.StartTime >= DateTime.UtcNow)
+                .OrderBy(a => a.AvailabilitySlot.StartTime)
+                .Take(3)
+                .Select(a => new UpcomingAppointmentDto
+                {
+                    Id = a.Id,
+                    SpecialistFullName =
+                a.SpecialistService.Specialist.FirstName + " " +
+                a.SpecialistService.Specialist.LastName,
+                    Specialization = a.SpecialistService.Specialist.Specialization.Name,
+                    SpecialistProfilePictureUrl = a.SpecialistService.Specialist.ProfilePictureUrl,
+                    StartTime = a.AvailabilitySlot.StartTime,
+                    Form = a.Form,
+                    Status = a.Status
+                })
+        .ToListAsync(cancellationToken);
+        }
     }
 }

@@ -82,4 +82,5 @@ void ConfigurePipeline(WebApplication app)
     app.UseHttpsRedirection();
     app.UseAuthorization();
     app.MapControllers();
+    app.UseStaticFiles();
 }

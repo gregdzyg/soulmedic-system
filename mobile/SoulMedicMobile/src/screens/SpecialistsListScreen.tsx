@@ -1,40 +1,85 @@
-import React from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FlatList, Text, Pressable, View, StyleSheet } from 'react-native';
 import ScreenLayout from '../components/ScreenLayout.tsx';
 import { SpecialistListItem } from '../types/specialist';
+import React, { useEffect, useState } from 'react';
+import type { RootStackParamList } from '../navigation/types';
+import { specialistsService } from '../services/specialistsService.ts';
+import { Image } from 'react-native';
+import { RouteProp, useRoute } from '@react-navigation/native';
 
-type Props = {
-  specialists: SpecialistListItem[];
-  onSelect: (id: number) => void;
-};
+type SpecialistsListRouteProp = RouteProp<RootStackParamList, 'SpecialistsList'>;
 
-export default function SpecialistsListScreen({ specialists, onSelect }: Props) {
+export default function SpecialistsListScreen(): React.JSX.Element {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const route = useRoute<SpecialistsListRouteProp>();
+  const specialization = route.params?.specialization;
+  const bookingMode = route.params?.bookingMode;
+  const [specialists, setSpecialists] = useState<SpecialistListItem[]>([]);
+
+  const filteredSpecialists = specialization
+    ? specialists.filter(
+      specialist =>
+        specialist.specialization === specialization
+    )
+    : specialists;
+
+  useEffect(() => {
+    loadSpecialists();
+  }, []);
+
+  async function loadSpecialists() {
+    const data = await specialistsService.getAll();
+    setSpecialists(data);
+  }
+
+  function handleSpecialistPress(id: number) {
+    if (bookingMode) {
+      navigation.navigate('SpecialistDetails', {
+        specialistId: id,
+      });
+    } else {
+      navigation.navigate('SpecialistDetails', {
+        specialistId: id,
+      });
+    }
+  }
+
   return (
-    <ScreenLayout title="Specjaliści" subtitle="Wybierz specjalistę">
-        
+    <ScreenLayout title="Specjaliści" showBackButton
+      onBackPress={() => navigation.goBack()}>
+
       <FlatList
         contentContainerStyle={styles.list}
-        data={specialists}
+        data={filteredSpecialists}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
-        <Pressable style={styles.card} onPress={() => onSelect(item.id)}>
-         <View style={styles.cardContent}>
-            <View style={styles.avatar} />
+          <Pressable style={styles.card} onPress={() => handleSpecialistPress(item.id)}>
+            <View style={styles.cardContent}>
+              <Image
+                source={{
+                  uri: `http://10.0.2.2:5020${item.profilePictureUrl}`,
+                }}
+                style={styles.avatar}
+              />
 
-            <View style={styles.infoContainer}>
+              <View style={styles.infoContainer}>
                 <Text style={styles.name}>{item.fullName}</Text>
                 <Text style={styles.specialization}>{item.specialization}</Text>
                 {item.shortBio ? (
-                    <Text style={styles.shortBio}>{item.shortBio}</Text>
+                  <Text style={styles.shortBio}>{item.shortBio}</Text>
                 ) : null
                 }
 
-                <Pressable style={styles.button} onPress={() => onSelect(item.id)}>
-                <Text style={styles.buttonText}>Zobacz profil</Text>
+                <Pressable style={styles.button} onPress={() =>
+                  handleSpecialistPress(item.id)
+                }>
+                  <Text style={styles.buttonText}>Zobacz profil</Text>
                 </Pressable>
+              </View>
             </View>
-         </View>
-        </Pressable>
+          </Pressable>
         )}
       />
     </ScreenLayout>
@@ -94,9 +139,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   shortBio: {
-  fontSize: 13,
-  color: '#6C757D',
-  marginBottom: 10,
-  lineHeight: 18,
-},
+    fontSize: 13,
+    color: '#6C757D',
+    marginBottom: 10,
+    lineHeight: 18,
+  },
 });

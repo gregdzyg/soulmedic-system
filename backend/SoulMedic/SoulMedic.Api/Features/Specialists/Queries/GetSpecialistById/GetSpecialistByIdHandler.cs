@@ -27,7 +27,8 @@ namespace SoulMedic.Api.Features.Specialists.Queries.GetSpecialistById
                 Email = specialist.Email,
                 PhoneNumber = specialist.PhoneNumber,
                 Specialization = specialist.Specialization.Name,
-                Bio = specialist.Bio
+                Bio = specialist.Bio,
+                ProfilePictureUrl = specialist.ProfilePictureUrl
             };
         }
     }

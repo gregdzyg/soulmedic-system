@@ -21,5 +21,6 @@ namespace SoulMedic.Api.Features.Specialists.Queries.GetSpecialistById
         public string PhoneNumber { get; set; } = null!;
         public string Specialization { get; set; } = null!;
         public string Bio { get; set; } = null!;
+        public string? ProfilePictureUrl { get; set; }
     }
 }

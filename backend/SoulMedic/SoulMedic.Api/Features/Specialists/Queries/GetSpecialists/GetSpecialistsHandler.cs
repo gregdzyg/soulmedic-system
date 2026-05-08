@@ -35,7 +35,8 @@ namespace SoulMedic.Api.Features.Specialists.Queries.GetSpecialists
                 Id = specialist.Id,
                 FullName = $"{specialist.FirstName} {specialist.LastName}",
                 Specialization = specialist.Specialization.Name,
-                ShortBio = GetShortBio(specialist.Bio)
+                ShortBio = GetShortBio(specialist.Bio),
+                ProfilePictureUrl = specialist.ProfilePictureUrl
             }).ToList();
 
             return dtos;
