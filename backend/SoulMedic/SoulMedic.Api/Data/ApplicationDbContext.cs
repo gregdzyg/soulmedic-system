@@ -12,6 +12,7 @@ namespace SoulMedic.Api.Data
 
         public DbSet<Patient> Patients => Set<Patient>();
         public DbSet<Specialist> Specialists => Set<Specialist>();
+        public DbSet<User> Users => Set<User>();
         public DbSet<Service> Services => Set<Service>();
         public DbSet<AvailabilitySlot> AvailabilitySlots => Set<AvailabilitySlot>();
         public DbSet<Appointment> Appointments => Set<Appointment>();
@@ -93,6 +94,22 @@ namespace SoulMedic.Api.Data
             modelBuilder.Entity<SpecialistService>()
             .HasIndex(ss => new { ss.SpecialistId, ss.ServiceId })
             .IsUnique();
+
+            modelBuilder.Entity<User>()
+            .HasIndex(u => u.Email)
+            .IsUnique();
+
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Patient)
+                .WithOne()
+                .HasForeignKey<User>(u => u.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Specialist)
+                .WithOne()
+                .HasForeignKey<User>(u => u.SpecialistId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

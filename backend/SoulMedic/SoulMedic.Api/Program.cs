@@ -1,18 +1,21 @@
+using MediatR;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MediatR;
+using Microsoft.IdentityModel.Tokens;
 using SoulMedic.Api.Data;
-using SoulMedic.Api.Providers.Specialists;
-using SoulMedic.Api.Providers.Spercializations;
-using SoulMedic.Api.Providers.Services;
-using SoulMedic.Api.Providers.SpecialistServices;
-using SoulMedic.Api.Providers.Rooms;
-using SoulMedic.Api.Providers.Patients;
-using SoulMedic.Api.Providers.AvailabilitySlots;
-using SoulMedic.Api.Providers.Appointments;
 using SoulMedic.Api.Providers.AppointmentNotes;
 using SoulMedic.Api.Providers.AppointmentRecommendations;
+using SoulMedic.Api.Providers.Appointments;
+using SoulMedic.Api.Providers.AvailabilitySlots;
+using SoulMedic.Api.Providers.Patients;
+using SoulMedic.Api.Providers.Rooms;
+using SoulMedic.Api.Providers.Services;
+using SoulMedic.Api.Providers.Specialists;
+using SoulMedic.Api.Providers.SpecialistServices;
+using SoulMedic.Api.Providers.Spercializations;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,6 +59,30 @@ void AddServices(WebApplicationBuilder builder)
     // Rejestracja MediatR (obsługa handlerów w tej samej aplikacji)
     builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
 
+    var jwtKey = builder.Configuration["Jwt:Key"];
+    var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+    var jwtAudience = builder.Configuration["Jwt:Audience"];
+
+    builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey!))
+        };
+    });
+
     builder.Services.AddControllers();
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
@@ -80,6 +107,7 @@ void ConfigurePipeline(WebApplication app)
     }
 
     app.UseHttpsRedirection();
+    app.UseAuthentication();
     app.UseAuthorization();
     app.MapControllers();
     app.UseStaticFiles();

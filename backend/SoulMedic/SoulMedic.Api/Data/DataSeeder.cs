@@ -8,6 +8,33 @@ namespace SoulMedic.Api.Data
     {
         public static async Task SeedAsync(ApplicationDbContext context)
         {
+            if (!await context.Users.AnyAsync() && await context.Patients.AnyAsync() && await context.Specialists.AnyAsync())
+            {
+                var firstPatient = await context.Patients.FirstAsync();
+                var firstSpecialist = await context.Specialists.FirstAsync();
+
+                var authUsers = new List<User>
+    {
+        new()
+        {
+            Email = "patient@soulmedic.pl",
+            PasswordHash = "Test123!",
+            Role = UserRole.Patient,
+            PatientId = firstPatient.Id
+        },
+        new()
+        {
+            Email = "specialist@soulmedic.pl",
+            PasswordHash = "Test123!",
+            Role = UserRole.Specialist,
+            SpecialistId = firstSpecialist.Id
+        }
+    };
+
+                context.Users.AddRange(authUsers);
+                await context.SaveChangesAsync();
+            }
+
             if (await context.Specialists.AnyAsync())
                 return;
 
@@ -109,6 +136,8 @@ namespace SoulMedic.Api.Data
             context.Specialists.AddRange(specialists);
             await context.SaveChangesAsync();
 
+
+
             var specialistServices = new List<SpecialistService>();
 
             foreach (var specialist in specialists)
@@ -197,6 +226,27 @@ namespace SoulMedic.Api.Data
             };
 
             context.Patients.AddRange(patients);
+            await context.SaveChangesAsync();
+
+            var users = new List<User>
+            {
+                new()
+                {
+                    Email = "patient@soulmedic.pl",
+                    PasswordHash = "Test123!",
+                    Role = UserRole.Patient,
+                    PatientId = patients[0].Id
+                },
+                new()
+                {
+                    Email = "specialist@soulmedic.pl",
+                    PasswordHash = "Test123!",
+                    Role = UserRole.Specialist,
+                    SpecialistId = specialists[0].Id
+                }
+            };
+
+            context.Users.AddRange(users);
             await context.SaveChangesAsync();
 
             var availabilitySlots = new List<AvailabilitySlot>();
