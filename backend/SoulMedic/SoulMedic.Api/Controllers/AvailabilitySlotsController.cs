@@ -5,6 +5,7 @@ using SoulMedic.Api.Features.AvailabilitySlots.Commands.DeleteAvailabilitySlot;
 using SoulMedic.Api.Features.AvailabilitySlots.Commands.UpdateAvailabilitySlot;
 using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetAvailabilitySlotById;
 using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetAvailabilitySlots;
+using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetAvailabilitySlotsBySpecialist;
 using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetAvailableSlotsBySpecialistService;
 using SoulMedic.Api.Features.AvailabilitySlots.Queries.GetNearestAvailableSlots;
 
@@ -42,6 +43,15 @@ namespace SoulMedic.Api.Controllers
             return Ok(result);
         }
 
+        [HttpGet("specialist/{id:int}")]
+        public async Task<IActionResult> GetAvailabilitySlotsBySpecialist(int id, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(
+                new GetAvailabilitySlotsBySpecialistQuery { SpecialistId = id },
+                cancellationToken);
+            return Ok(result);
+        }
+
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetAvailabilitySlotById(int id, CancellationToken cancellationToken)
         {
@@ -64,15 +74,37 @@ namespace SoulMedic.Api.Controllers
         public async Task<IActionResult> UpdateAvailabilitySlot(int id, [FromBody] UpdateAvailabilitySlotCommand command)
         {
             command.Id = id;
-            await _mediator.Send(command);
-            return NoContent();
+            try
+            {
+                await _mediator.Send(command);
+                return NoContent();
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (InvalidOperationException exception)
+            {
+                return Conflict(exception.Message);
+            }
         }
 
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteAvailabilitySlot(int id)
         {
-            await _mediator.Send(new DeleteAvailabilitySlotCommand { Id = id });
-            return NoContent();
+            try
+            {
+                await _mediator.Send(new DeleteAvailabilitySlotCommand { Id = id });
+                return NoContent();
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (InvalidOperationException exception)
+            {
+                return Conflict(exception.Message);
+            }
         }
     }
 }

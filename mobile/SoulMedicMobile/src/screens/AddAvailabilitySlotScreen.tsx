@@ -12,21 +12,36 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import ScreenLayout from '../components/ScreenLayout';
 import { RootStackParamList } from '../navigation/types';
 import { availabilitySlotsService } from '../services/availabilitySlotService';
+import { useAuth } from '../context/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AddAvailabilitySlot'>;
 
-const DEMO_SPECIALIST_ID = 1;
-
 export default function AddAvailabilitySlotScreen({
   navigation,
+  route,
 }: Props): React.JSX.Element {
-  const [date, setDate] = useState('');
-  const [startTime, setStartTime] = useState('');
-  const [endTime, setEndTime] = useState('');
+  const { currentUser } = useAuth();
+  const specialistId = currentUser?.specialistId;
+  const editedSlot = route.params?.slot;
+  const isEditing = editedSlot !== undefined;
+  const [date, setDate] = useState(
+    editedSlot ? formatInputDate(editedSlot.startTime) : '',
+  );
+  const [startTime, setStartTime] = useState(
+    editedSlot ? formatInputTime(editedSlot.startTime) : '',
+  );
+  const [endTime, setEndTime] = useState(
+    editedSlot ? formatInputTime(editedSlot.endTime) : '',
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const handleCreateSlot = async () => {
+    if (specialistId == null) {
+      Alert.alert('Błąd', 'Brak identyfikatora zalogowanego specjalisty.');
+      return;
+    }
+
     if (!isValidDate(date) || !isValidTime(startTime) || !isValidTime(endTime)) {
       Alert.alert(
         'Nieprawidłowy termin',
@@ -50,25 +65,44 @@ export default function AddAvailabilitySlotScreen({
       setIsSubmitting(true);
       setSuccessMessage(null);
 
-      await availabilitySlotsService.create({
-        specialistId: DEMO_SPECIALIST_ID,
-        startTime: startDateTime,
-        endTime: endDateTime,
-      });
+      if (editedSlot) {
+        await availabilitySlotsService.update(editedSlot.id, {
+          specialistId,
+          startTime: startDateTime,
+          endTime: endDateTime,
+          isAvailable: true,
+        });
+      } else {
+        await availabilitySlotsService.create({
+          specialistId,
+          startTime: startDateTime,
+          endTime: endDateTime,
+        });
+      }
 
       Alert.alert(
-        'Termin dodany',
-        'Nowy dostępny termin został zapisany.',
+        isEditing ? 'Termin zaktualizowany' : 'Termin dodany',
+        isEditing
+          ? 'Zmiany terminu zostały zapisane.'
+          : 'Nowy dostępny termin został zapisany.',
         [
           {
             text: 'OK',
-            onPress: () => navigation.navigate('SpecialistHome'),
+            onPress: () =>
+              isEditing
+                ? navigation.goBack()
+                : navigation.navigate('SpecialistHome'),
           },
         ],
       );
     } catch (error) {
       console.log('Error creating availability slot:', error);
-      Alert.alert('Błąd', 'Nie udało się dodać terminu.');
+      Alert.alert(
+        'Błąd',
+        isEditing
+          ? 'Nie udało się zaktualizować terminu.'
+          : 'Nie udało się dodać terminu.',
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -76,12 +110,14 @@ export default function AddAvailabilitySlotScreen({
 
   return (
     <ScreenLayout
-      title="Dodaj termin"
+      title={isEditing ? 'Edytuj termin' : 'Dodaj termin'}
       showBackButton
       onBackPress={() => navigation.goBack()}
     >
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Nowy dostępny termin</Text>
+        <Text style={styles.sectionTitle}>
+          {isEditing ? 'Edytuj dostępny termin' : 'Nowy dostępny termin'}
+        </Text>
 
         <Text style={styles.label}>Data</Text>
         <TextInput
@@ -121,7 +157,13 @@ export default function AddAvailabilitySlotScreen({
         disabled={isSubmitting}
       >
         <Text style={styles.buttonText}>
-          {isSubmitting ? 'Dodawanie...' : 'Dodaj dostępny termin'}
+          {isSubmitting
+            ? isEditing
+              ? 'Zapisywanie...'
+              : 'Dodawanie...'
+            : isEditing
+              ? 'Zapisz zmiany'
+              : 'Dodaj dostępny termin'}
         </Text>
       </Pressable>
     </ScreenLayout>
@@ -130,6 +172,21 @@ export default function AddAvailabilitySlotScreen({
 
 function combineDateAndTime(date: string, time: string): string {
   return `${date}T${time}:00`;
+}
+
+function formatInputDate(value: string): string {
+  const date = new Date(value);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function formatInputTime(value: string): string {
+  const date = new Date(value);
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
 }
 
 function isValidDate(value: string): boolean {

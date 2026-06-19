@@ -23,3 +23,15 @@ export type CreateAvailabilitySlotRequest = {
   startTime: string;
   endTime: string;
 };
+
+export type UpdateAvailabilitySlotRequest = CreateAvailabilitySlotRequest & {
+  isAvailable: boolean;
+};
+
+export type SpecialistAvailabilitySlot = {
+  id: number;
+  specialistId: number;
+  startTime: string;
+  endTime: string;
+  isAvailable: boolean;
+};

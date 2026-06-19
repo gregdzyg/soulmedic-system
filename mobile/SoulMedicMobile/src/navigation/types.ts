@@ -1,5 +1,11 @@
+import type { SpecialistAvailabilitySlot } from '../types/availabilitySlot';
+
 export type RootStackParamList = {
-    Home: undefined;
+    Home: {
+        registrationCompleted?: boolean;
+    } | undefined;
+
+    Register: undefined;
 
     PatientHome: undefined;
 
@@ -9,7 +15,11 @@ export type RootStackParamList = {
 
     Contact: undefined;
 
-    AddAvailabilitySlot: undefined;
+    AddAvailabilitySlot: {
+        slot?: SpecialistAvailabilitySlot;
+    } | undefined;
+
+    SpecialistAvailability: undefined;
 
     BookingStart: undefined;
 

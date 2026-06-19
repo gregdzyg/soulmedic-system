@@ -15,14 +15,15 @@ import ScreenLayout from '../components/ScreenLayout';
 import { RootStackParamList } from '../navigation/types';
 import { appointmentService } from '../services/appointmentService';
 import { PatientAppointment } from '../types/appointment';
+import { useAuth } from '../context/AuthContext';
 
 type MyAppointmentsNavigationProp =
   NativeStackNavigationProp<RootStackParamList>;
 
-const DEMO_PATIENT_ID = 1;
-
 export default function MyAppointmentsScreen(): React.JSX.Element {
   const navigation = useNavigation<MyAppointmentsNavigationProp>();
+  const { currentUser } = useAuth();
+  const patientId = currentUser?.patientId;
 
   const [appointments, setAppointments] = useState<PatientAppointment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,8 +31,13 @@ export default function MyAppointmentsScreen(): React.JSX.Element {
 
   useFocusEffect(
     useCallback(() => {
-      loadAppointments();
-    }, []),
+      if (patientId == null) {
+        setLoading(false);
+        return;
+      }
+
+      loadAppointments(patientId);
+    }, [patientId]),
   );
 
   const upcomingAppointments = useMemo(
@@ -44,10 +50,10 @@ export default function MyAppointmentsScreen(): React.JSX.Element {
     [appointments],
   );
 
-  async function loadAppointments() {
+  async function loadAppointments(id: number) {
     try {
       setLoading(true);
-      const data = await appointmentService.getForPatient(DEMO_PATIENT_ID);
+      const data = await appointmentService.getForPatient(id);
       setAppointments(data);
     } catch (error) {
       console.log('Error loading patient appointments:', error);
@@ -82,7 +88,9 @@ export default function MyAppointmentsScreen(): React.JSX.Element {
     try {
       setCancellingId(appointmentId);
       await appointmentService.cancel(appointmentId);
-      await loadAppointments();
+      if (patientId != null) {
+        await loadAppointments(patientId);
+      }
 
       Alert.alert('Wizyta anulowana', 'Wizyta została anulowana.');
     } catch {

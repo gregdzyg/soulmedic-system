@@ -1,15 +1,19 @@
 import React from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  StatusBar,
   Image,
   Pressable,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 import logo from '../assets/images/logo.png';
+import { useAuth } from '../context/AuthContext';
+import { RootStackParamList } from '../navigation/types';
 
 type Props = {
   title: string;
@@ -18,27 +22,42 @@ type Props = {
   onBackPress?: () => void;
 };
 
-export default function ScreenLayout({ title, children, showBackButton, onBackPress }: Props): React.JSX.Element {
-  const navigation = useNavigation();
+export default function ScreenLayout({
+  title,
+  children,
+  showBackButton,
+  onBackPress,
+}: Props): React.JSX.Element {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { currentUser, isAuthenticated, logout } = useAuth();
+
+  const homeRoute:
+    | 'Home'
+    | 'PatientHome'
+    | 'SpecialistHome' =
+    currentUser?.role === 'Patient'
+      ? 'PatientHome'
+      : currentUser?.role === 'Specialist'
+        ? 'SpecialistHome'
+        : 'Home';
+
+  function handleLogoPress(): void {
+    navigation.reset({
+      index: 0,
+      routes: [{ name: homeRoute }],
+    });
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
-        <View style={styles.leftSection}>
-          <Pressable
-            style={styles.leftSection}
-            onPress={() =>
-              navigation.reset({
-                index: 0,
-                routes: [{ name: 'Home' as never }],
-              })
-            }
-          >
-            <Image source={logo} style={styles.logoImage} />
-            <Text style={styles.brandText}>SOULMEDIC</Text>
-          </Pressable>
-        </View>
+        <Pressable style={styles.leftSection} onPress={handleLogoPress}>
+          <Image source={logo} style={styles.logoImage} />
+          <Text style={styles.brandText}>SOULMEDIC</Text>
+        </Pressable>
 
         <View style={styles.centerSection}>
           <Text style={styles.screenTitle} numberOfLines={1}>
@@ -48,17 +67,16 @@ export default function ScreenLayout({ title, children, showBackButton, onBackPr
 
         <View style={styles.rightSection}>
           {showBackButton ? (
-            <Pressable
-              onPress={onBackPress}
-              style={styles.backButton}
-            >
-              <Text style={styles.menuIcon}>←</Text>
+            <Pressable onPress={onBackPress} style={styles.backButton}>
+              <Text style={styles.backText}>←</Text>
             </Pressable>
           ) : null}
 
-          <Pressable>
-            <Text style={styles.menuIcon}>☰</Text>
-          </Pressable>
+          {isAuthenticated ? (
+            <Pressable style={styles.logoutButton} onPress={logout}>
+              <Text style={styles.logoutText}>Wyloguj</Text>
+            </Pressable>
+          ) : null}
         </View>
       </View>
 
@@ -88,10 +106,8 @@ const styles = StyleSheet.create({
   },
   centerSection: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 14,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
   rightSection: {
     flex: 1,
@@ -115,22 +131,24 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#0B3D91',
   },
-  menuIcon: {
-    fontSize: 22,
-    color: '#0B3D91',
-    fontWeight: '600',
-  },
   content: {
     flex: 1,
   },
-
   backButton: {
     padding: 4,
-    marginRight: 14,
+    marginRight: 8,
   },
-
   backText: {
     fontSize: 22,
+    color: '#0B3D91',
+    fontWeight: '700',
+  },
+  logoutButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+  },
+  logoutText: {
+    fontSize: 13,
     color: '#0B3D91',
     fontWeight: '700',
   },

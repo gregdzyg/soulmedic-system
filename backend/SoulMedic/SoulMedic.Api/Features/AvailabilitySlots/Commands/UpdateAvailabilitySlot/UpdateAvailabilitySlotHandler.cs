@@ -15,11 +15,18 @@ namespace SoulMedic.Api.Features.AvailabilitySlots.Commands.UpdateAvailabilitySl
 
         public async Task Handle(UpdateAvailabilitySlotCommand request, CancellationToken cancellationToken)
         {
-            var availabilitySlot = await _context.AvailabilitySlots.FirstOrDefaultAsync(slot => slot.Id == request.Id, cancellationToken);
+            var availabilitySlot = await _context.AvailabilitySlots.FirstOrDefaultAsync(
+                slot => slot.Id == request.Id && slot.IsActive,
+                cancellationToken);
 
             if (availabilitySlot is null)
             {
                 throw new KeyNotFoundException($"AvailabilitySlot with id: {request.Id} not found.");
+            }
+
+            if (!availabilitySlot.IsAvailable)
+            {
+                throw new InvalidOperationException("Reserved availability slots cannot be updated.");
             }
 
             availabilitySlot.SpecialistId = request.SpecialistId;

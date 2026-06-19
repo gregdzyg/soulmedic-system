@@ -3,6 +3,8 @@ import {
   AvailableSlot,
   CreateAvailabilitySlotRequest,
   NearestAvailableSlot,
+  SpecialistAvailabilitySlot,
+  UpdateAvailabilitySlotRequest,
 } from '../types/availabilitySlot';
 
 export const availabilitySlotsService = {
@@ -17,4 +19,15 @@ export const availabilitySlotsService = {
       '/availabilitySlots',
       request,
     ),
+  getForSpecialist: (specialistId: number) =>
+    apiService.get<SpecialistAvailabilitySlot[]>(
+      `/availabilitySlots/specialist/${specialistId}`,
+    ),
+  update: (slotId: number, request: UpdateAvailabilitySlotRequest) =>
+    apiService.put<void, UpdateAvailabilitySlotRequest>(
+      `/availabilitySlots/${slotId}`,
+      request,
+    ),
+  delete: (slotId: number) =>
+    apiService.delete<void>(`/availabilitySlots/${slotId}`),
 };

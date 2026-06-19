@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import ScreenLayout from '../components/ScreenLayout';
 import { RootStackParamList } from '../navigation/types';
 import { appointmentService } from '../services/appointmentService';
+import { useAuth } from '../context/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookingSummary'>;
 
@@ -20,6 +21,8 @@ const appointmentFormOptions: AppointmentFormOption[] = [
 ];
 
 export default function BookingSummaryScreen({ route, navigation }: Props) {
+    const { currentUser } = useAuth();
+    const patientId = currentUser?.patientId;
     const {
         specialistFullName,
         serviceName,
@@ -35,14 +38,16 @@ export default function BookingSummaryScreen({ route, navigation }: Props) {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleConfirmBooking = async () => {
+        if (patientId == null) {
+            Alert.alert('Błąd', 'Brak identyfikatora zalogowanego pacjenta.');
+            return;
+        }
         
         try {
             setIsSubmitting(true);
 
-            const DEMO_PATIENT_ID = 1;
-
             const appointmentId = await appointmentService.create({
-                patientId: DEMO_PATIENT_ID,
+                patientId,
                 specialistServiceId,
                 availabilitySlotId,
                 form: appointmentForm,

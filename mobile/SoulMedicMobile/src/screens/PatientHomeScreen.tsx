@@ -17,27 +17,32 @@ import { RootStackParamList } from '../navigation/types';
 import { appointmentService } from '../services/appointmentService';
 import { API_HOST_URL } from '../services/apiService';
 import { UpcomingAppointment } from '../types/appointment';
+import { useAuth } from '../context/AuthContext';
 
 type PatientHomeNavigationProp =
   NativeStackNavigationProp<RootStackParamList>;
 
-const DEMO_PATIENT_ID = 1;
-
 export default function PatientHomeScreen(): React.JSX.Element {
   const navigation = useNavigation<PatientHomeNavigationProp>();
+  const { currentUser } = useAuth();
+  const patientId = currentUser?.patientId;
 
   const [appointments, setAppointments] = useState<UpcomingAppointment[]>([]);
   const [loadingAppointments, setLoadingAppointments] = useState(true);
 
   useEffect(() => {
-    loadUpcomingAppointments();
-  }, []);
+    if (patientId == null) {
+      setLoadingAppointments(false);
+      return;
+    }
 
-  async function loadUpcomingAppointments() {
+    loadUpcomingAppointments(patientId);
+  }, [patientId]);
+
+  async function loadUpcomingAppointments(id: number) {
     try {
       setLoadingAppointments(true);
-      const data =
-        await appointmentService.getUpcomingForPatient(DEMO_PATIENT_ID);
+      const data = await appointmentService.getUpcomingForPatient(id);
 
       setAppointments(data);
     } finally {
@@ -66,7 +71,9 @@ export default function PatientHomeScreen(): React.JSX.Element {
   async function cancelAppointment(appointmentId: number) {
     try {
       await appointmentService.cancel(appointmentId);
-      await loadUpcomingAppointments();
+      if (patientId != null) {
+        await loadUpcomingAppointments(patientId);
+      }
 
       Alert.alert('Wizyta anulowana', 'Wizyta zostala anulowana.');
     } catch {

@@ -6,6 +6,7 @@ namespace SoulMedic.Api.Providers.AvailabilitySlots
     {
         public Task<List<AvailabilitySlot>> GetAllAsync();
         public Task<AvailabilitySlot?> GetByIdAsync(int id);
+        Task<List<AvailabilitySlot>> GetBySpecialistIdAsync(int specialistId, CancellationToken cancellationToken);
         Task<List<AvailabilitySlot>> GetAvailableSlotsBySpecialistIdAsync(int specialistId, CancellationToken cancellationToken);
         Task<List<AvailabilitySlot>> GetNearestAvailableSlotsAsync(int take, CancellationToken cancellationToken);
     }

@@ -9,6 +9,8 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
+using SoulMedic.Api.Domain.Entities;
+using SoulMedic.Api.Domain.Enums;
 
 namespace SoulMedic.Api.Controllers
 {
@@ -50,6 +52,70 @@ namespace SoulMedic.Api.Controllers
             };
 
             return Ok(response);
+        }
+
+        [HttpPost("register")]
+        public async Task<IActionResult> RegisterPatient(RegisterPatientRequest request)
+        {
+            var firstName = request.FirstName.Trim();
+            var lastName = request.LastName.Trim();
+            var email = request.Email.Trim().ToLowerInvariant();
+            var phoneNumber = request.PhoneNumber.Trim();
+
+            if (string.IsNullOrWhiteSpace(firstName) ||
+                string.IsNullOrWhiteSpace(lastName) ||
+                string.IsNullOrWhiteSpace(phoneNumber))
+            {
+                return BadRequest("First name, last name and phone number are required.");
+            }
+
+            var emailExists =
+                await _context.Users.AnyAsync(user => user.Email == email) ||
+                await _context.Patients.AnyAsync(patient => patient.Email == email);
+
+            if (emailExists)
+            {
+                return Conflict("A user with this email already exists.");
+            }
+
+            var patient = new Patient
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                Email = email,
+                PhoneNumber = phoneNumber,
+                DateOfBirth = DateTime.MinValue,
+                Gender = null,
+                Address = string.Empty,
+                IsActive = true
+            };
+
+            var user = new Domain.Entities.User
+            {
+                Email = email,
+                PasswordHash = request.Password,
+                Role = UserRole.Patient,
+                Patient = patient,
+                SpecialistId = null,
+                IsActive = true
+            };
+
+            _context.Users.Add(user);
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict("A user with this email already exists.");
+            }
+
+            return StatusCode(StatusCodes.Status201Created, new
+            {
+                UserId = user.Id,
+                PatientId = patient.Id
+            });
         }
 
         [Authorize]

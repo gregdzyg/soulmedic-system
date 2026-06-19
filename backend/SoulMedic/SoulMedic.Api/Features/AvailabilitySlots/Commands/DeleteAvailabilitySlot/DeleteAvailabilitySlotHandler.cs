@@ -22,6 +22,11 @@ namespace SoulMedic.Api.Features.AvailabilitySlots.Commands.DeleteAvailabilitySl
                 throw new KeyNotFoundException($"AvailabilitySlot with id: {request.Id} not found.");
             }
 
+            if (!availabilitySlot.IsAvailable)
+            {
+                throw new InvalidOperationException("Reserved availability slots cannot be deleted.");
+            }
+
             availabilitySlot.IsActive = false;
             availabilitySlot.IsAvailable = false;
             await _context.SaveChangesAsync(cancellationToken);
