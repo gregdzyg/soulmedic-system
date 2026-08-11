@@ -30,19 +30,19 @@ export default function BookingServiceOffersScreen({
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        loadOffers();
-    }, []);
-
-    const loadOffers = async () => {
-        try {
-            const data = await specialistServicesService.getOffersByService(serviceId);
-            setOffers(data);
-        } catch (error) {
-            console.log('Error loading service offers:', error);
-        } finally {
-            setLoading(false);
+        async function loadOffers() {
+            try {
+                const data = await specialistServicesService.getOffersByService(serviceId);
+                setOffers(data);
+            } catch (error) {
+                console.log('Error loading service offers:', error);
+            } finally {
+                setLoading(false);
+            }
         }
-    };
+
+        loadOffers();
+    }, [serviceId]);
 
     return (
         <ScreenLayout title="Wybierz ofertę" showBackButton onBackPress={() => navigation.goBack()}>

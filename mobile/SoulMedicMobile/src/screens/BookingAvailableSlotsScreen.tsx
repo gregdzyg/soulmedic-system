@@ -36,23 +36,23 @@ export default function BookingAvailableSlotsScreen({
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        loadSlots();
-    }, []);
+        async function loadSlots() {
+            try {
+                const data =
+                    await availabilitySlotsService.getAvailableSlotsBySpecialistService(
+                        specialistServiceId,
+                    );
 
-    const loadSlots = async () => {
-        try {
-            const data =
-                await availabilitySlotsService.getAvailableSlotsBySpecialistService(
-                    specialistServiceId,
-                );
-
-            setSlots(data);
-        } catch (error) {
-            console.log('Error loading available slots:', error);
-        } finally {
-            setLoading(false);
+                setSlots(data);
+            } catch (error) {
+                console.log('Error loading available slots:', error);
+            } finally {
+                setLoading(false);
+            }
         }
-    };
+
+        loadSlots();
+    }, [specialistServiceId]);
 
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString('pl-PL', {

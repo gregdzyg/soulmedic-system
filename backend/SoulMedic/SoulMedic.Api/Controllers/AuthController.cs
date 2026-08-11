@@ -9,6 +9,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using SoulMedic.Api.Domain.Entities;
 using SoulMedic.Api.Domain.Enums;
 
@@ -20,11 +21,16 @@ namespace SoulMedic.Api.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly IConfiguration _configuration;
+        private readonly IPasswordHasher<User> _passwordHasher;
 
-        public AuthController(ApplicationDbContext context, IConfiguration configuration)
+        public AuthController(
+            ApplicationDbContext context,
+            IConfiguration configuration,
+            IPasswordHasher<User> passwordHasher)
         {
             _context = context;
             _configuration = configuration;
+            _passwordHasher = passwordHasher;
         }
 
         [HttpPost("login")]
@@ -36,8 +42,19 @@ namespace SoulMedic.Api.Controllers
             if (user is null)
                 return Unauthorized("Invalid email or password.");
 
-            if (user.PasswordHash != request.Password)
+            var verificationResult = _passwordHasher.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                request.Password);
+
+            if (verificationResult == PasswordVerificationResult.Failed)
                 return Unauthorized("Invalid email or password.");
+
+            if (verificationResult == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
+                await _context.SaveChangesAsync();
+            }
 
             var token = GenerateJwtToken(user);
 
@@ -90,15 +107,17 @@ namespace SoulMedic.Api.Controllers
                 IsActive = true
             };
 
-            var user = new Domain.Entities.User
+            var user = new User
             {
                 Email = email,
-                PasswordHash = request.Password,
+                PasswordHash = string.Empty,
                 Role = UserRole.Patient,
                 Patient = patient,
                 SpecialistId = null,
                 IsActive = true
             };
+
+            user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
 
             _context.Users.Add(user);
 

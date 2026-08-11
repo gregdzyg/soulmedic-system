@@ -1,10 +1,12 @@
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using SoulMedic.Api.Data;
+using SoulMedic.Api.Domain.Entities;
 using SoulMedic.Api.Providers.AppointmentNotes;
 using SoulMedic.Api.Providers.AppointmentRecommendations;
 using SoulMedic.Api.Providers.Appointments;
@@ -33,7 +35,8 @@ using (var scope = app.Services.CreateScope())
         var context = services.GetRequiredService<ApplicationDbContext>();
         // Jeśli używasz migracji EF Core:
         await context.Database.MigrateAsync();
-        await DataSeeder.SeedAsync(context);
+        var passwordHasher = services.GetRequiredService<IPasswordHasher<User>>();
+        await DataSeeder.SeedAsync(context, passwordHasher);
     }
     catch (Exception ex)
     {
@@ -63,6 +66,13 @@ void AddServices(WebApplicationBuilder builder)
     var jwtIssuer = builder.Configuration["Jwt:Issuer"];
     var jwtAudience = builder.Configuration["Jwt:Audience"];
 
+    if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+    {
+        throw new InvalidOperationException(
+            "Jwt:Key must be configured and contain at least 32 bytes. " +
+            "For local development use the Jwt__Key environment variable.");
+    }
+
     builder.Services.AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -82,6 +92,9 @@ void AddServices(WebApplicationBuilder builder)
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey!))
         };
     });
+
+    builder.Services.AddAuthorization();
+    builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
     builder.Services.AddControllers();
     builder.Services.AddEndpointsApiExplorer();

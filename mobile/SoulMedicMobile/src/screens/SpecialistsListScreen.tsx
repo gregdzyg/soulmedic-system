@@ -8,6 +8,7 @@ import type { RootStackParamList } from '../navigation/types';
 import { specialistsService } from '../services/specialistsService.ts';
 import { Image } from 'react-native';
 import { RouteProp, useRoute } from '@react-navigation/native';
+import { API_HOST_URL } from '../services/apiService.ts';
 
 type SpecialistsListRouteProp = RouteProp<RootStackParamList, 'SpecialistsList'>;
 
@@ -60,7 +61,7 @@ export default function SpecialistsListScreen(): React.JSX.Element {
             <View style={styles.cardContent}>
               <Image
                 source={{
-                  uri: `http://10.0.2.2:5020${item.profilePictureUrl}`,
+                  uri: `${API_HOST_URL}${item.profilePictureUrl}`,
                 }}
                 style={styles.avatar}
               />
