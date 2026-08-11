@@ -31,19 +31,19 @@ export default function BookingSpecialistOffersScreen({
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        loadOffers();
-    }, []);
-
-    const loadOffers = async () => {
-        try {
-            const data = await specialistServicesService.getOffersBySpecialist(specialistId);
-            setOffers(data);
-        } catch (error) {
-            console.log('Error loading specialist offers:', error);
-        } finally {
-            setLoading(false);
+        async function loadOffers() {
+            try {
+                const data = await specialistServicesService.getOffersBySpecialist(specialistId);
+                setOffers(data);
+            } catch (error) {
+                console.log('Error loading specialist offers:', error);
+            } finally {
+                setLoading(false);
+            }
         }
-    };
+
+        loadOffers();
+    }, [specialistId]);
 
     const title = specialistFullName ?? offers[0]?.specialistFullName ?? 'Specjalista';
 

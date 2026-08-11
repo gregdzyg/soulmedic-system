@@ -1,5 +1,11 @@
-const API_BASE_URL = 'http://10.0.2.2:5020/api';
-export const API_HOST_URL = 'http://10.0.2.2:5020';
+import { Platform } from 'react-native';
+
+export const API_HOST_URL = Platform.select({
+  android: 'http://10.0.2.2:5020',
+  ios: 'http://localhost:5020',
+  default: 'http://localhost:5020',
+});
+const API_BASE_URL = `${API_HOST_URL}/api`;
 
 let authToken: string | null = null;
 

@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using SoulMedic.Api.Domain.Entities;
 using SoulMedic.Api.Domain.Enums;
 
@@ -6,30 +7,36 @@ namespace SoulMedic.Api.Data
 {
     public static class DataSeeder
     {
-        public static async Task SeedAsync(ApplicationDbContext context)
+        public static async Task SeedAsync(
+            ApplicationDbContext context,
+            IPasswordHasher<User> passwordHasher)
         {
+            await UpgradeLegacyPasswordsAsync(context, passwordHasher);
+
             if (!await context.Users.AnyAsync() && await context.Patients.AnyAsync() && await context.Specialists.AnyAsync())
             {
                 var firstPatient = await context.Patients.FirstAsync();
                 var firstSpecialist = await context.Specialists.FirstAsync();
 
-                var authUsers = new List<User>
-    {
-        new()
-        {
-            Email = "patient@soulmedic.pl",
-            PasswordHash = "Test123!",
-            Role = UserRole.Patient,
-            PatientId = firstPatient.Id
-        },
-        new()
-        {
-            Email = "specialist@soulmedic.pl",
-            PasswordHash = "Test123!",
-            Role = UserRole.Specialist,
-            SpecialistId = firstSpecialist.Id
-        }
-    };
+                var patientUser = new User
+                {
+                    Email = "patient@soulmedic.pl",
+                    PasswordHash = string.Empty,
+                    Role = UserRole.Patient,
+                    PatientId = firstPatient.Id
+                };
+                patientUser.PasswordHash = passwordHasher.HashPassword(patientUser, "Test123!");
+
+                var specialistUser = new User
+                {
+                    Email = "specialist@soulmedic.pl",
+                    PasswordHash = string.Empty,
+                    Role = UserRole.Specialist,
+                    SpecialistId = firstSpecialist.Id
+                };
+                specialistUser.PasswordHash = passwordHasher.HashPassword(specialistUser, "Test123!");
+
+                var authUsers = new List<User> { patientUser, specialistUser };
 
                 context.Users.AddRange(authUsers);
                 await context.SaveChangesAsync();
@@ -228,22 +235,28 @@ namespace SoulMedic.Api.Data
             context.Patients.AddRange(patients);
             await context.SaveChangesAsync();
 
+            var patientUser = new User
+            {
+                Email = "patient@soulmedic.pl",
+                PasswordHash = string.Empty,
+                Role = UserRole.Patient,
+                PatientId = patients[0].Id
+            };
+            patientUser.PasswordHash = passwordHasher.HashPassword(patientUser, "Test123!");
+
+            var specialistUser = new User
+            {
+                Email = "specialist@soulmedic.pl",
+                PasswordHash = string.Empty,
+                Role = UserRole.Specialist,
+                SpecialistId = specialists[0].Id
+            };
+            specialistUser.PasswordHash = passwordHasher.HashPassword(specialistUser, "Test123!");
+
             var users = new List<User>
             {
-                new()
-                {
-                    Email = "patient@soulmedic.pl",
-                    PasswordHash = "Test123!",
-                    Role = UserRole.Patient,
-                    PatientId = patients[0].Id
-                },
-                new()
-                {
-                    Email = "specialist@soulmedic.pl",
-                    PasswordHash = "Test123!",
-                    Role = UserRole.Specialist,
-                    SpecialistId = specialists[0].Id
-                }
+                patientUser,
+                specialistUser
             };
 
             context.Users.AddRange(users);
@@ -336,6 +349,38 @@ namespace SoulMedic.Api.Data
                     DurationInMinutes = duration,
                     Price = price
                 });
+            }
+        }
+
+        private static async Task UpgradeLegacyPasswordsAsync(
+            ApplicationDbContext context,
+            IPasswordHasher<User> passwordHasher)
+        {
+            var users = await context.Users.ToListAsync();
+            var changed = false;
+
+            foreach (var user in users.Where(user => !IsIdentityPasswordHash(user.PasswordHash)))
+            {
+                user.PasswordHash = passwordHasher.HashPassword(user, user.PasswordHash);
+                changed = true;
+            }
+
+            if (changed)
+            {
+                await context.SaveChangesAsync();
+            }
+        }
+
+        private static bool IsIdentityPasswordHash(string value)
+        {
+            try
+            {
+                var decoded = Convert.FromBase64String(value);
+                return decoded.Length > 0 && decoded[0] is 0x00 or 0x01;
+            }
+            catch (FormatException)
+            {
+                return false;
             }
         }
     }

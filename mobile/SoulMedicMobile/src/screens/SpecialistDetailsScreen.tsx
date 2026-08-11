@@ -7,6 +7,7 @@ import ScreenLayout from '../components/ScreenLayout';
 import { specialistsService } from '../services/specialistsService';
 import { SpecialistDetails } from '../types/specialist';
 import { RootStackParamList } from '../navigation/types';
+import { API_HOST_URL } from '../services/apiService';
 
 type SpecialistDetailsRouteProp = RouteProp<
   RootStackParamList,
@@ -26,17 +27,17 @@ export default function SpecialistDetailsScreen(): React.JSX.Element {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadSpecialist();
-  }, []);
-
-  async function loadSpecialist() {
-    try {
-      const data = await specialistsService.getById(specialistId);
-      setSpecialist(data);
-    } finally {
-      setLoading(false);
+    async function loadSpecialist() {
+      try {
+        const data = await specialistsService.getById(specialistId);
+        setSpecialist(data);
+      } finally {
+        setLoading(false);
+      }
     }
-  }
+
+    loadSpecialist();
+  }, [specialistId]);
 
   if (loading) {
     return (
@@ -65,7 +66,7 @@ export default function SpecialistDetailsScreen(): React.JSX.Element {
             
             <Image
               source={{
-                uri: `http://10.0.2.2:5020${specialist.profilePictureUrl}`,
+                uri: `${API_HOST_URL}${specialist.profilePictureUrl}`,
               }}
               style={styles.avatar}
             />
